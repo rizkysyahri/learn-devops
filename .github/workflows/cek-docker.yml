@@ -1,0 +1,10 @@
+name: Validasi Konfigurasi
+on: [push]
+
+jobs:
+  tes-docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verifikasi Syntax
+        run: docker compose config

@@ -1,0 +1,33 @@
+services:
+  web-saya:
+    image: nginx
+    ports:
+      - "8081:80"
+    volumes:
+      - ./index.html:/usr/share/nginx/html/index.html
+    networks:
+      - jaringan-internal
+    depends_on:
+      db-saya:
+        condition: service_healthy
+
+  db-saya:
+    image: mariadb
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - data-db:/var/lib/mysql  # <-- Data disimpan di sini
+    networks:
+      - jaringan-internal
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+
+networks:
+  jaringan-internal:
+    driver: bridge
+
+volumes:
+  data-db:  # <-- Mendefinisikan volume bernama data-db
